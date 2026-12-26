@@ -1,5 +1,5 @@
 --[[
-    ✧ AKIRA INC. ✧
+    AKIRA INC.
     Magical Executor GUI
     "THE ART OF PROTECTION"
 ]]
@@ -11,48 +11,49 @@ local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
-local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
--- Cleanup previous instance
-local existing = CoreGui:FindFirstChild("AkiraInc") or PlayerGui:FindFirstChild("AkiraInc")
-if existing then existing:Destroy() end
+-- Cleanup any previous instance
+pcall(function()
+    local old = CoreGui:FindFirstChild("AkiraInc")
+    if old then old:Destroy() end
+end)
 
--- Color Palette
-local Colors = {
-    Background = Color3.fromHex("#21132F"),
-    Secondary = Color3.fromHex("#35204F"),
-    Primary = Color3.fromHex("#9457E8"),
-    Lavender = Color3.fromHex("#C39AFF"),
-    Gold = Color3.fromHex("#FFDA9B"),
-    Text = Color3.fromHex("#F5EEFF"),
-    DarkText = Color3.fromHex("#B8A9D9"),
-    Success = Color3.fromHex("#7CFFB2"),
-    Error = Color3.fromHex("#FF7C9A"),
-    Glow = Color3.fromHex("#6B3FA0"),
+-- Color Palette (matching reference)
+local C = {
+    BG          = Color3.fromHex("#1A0F28"),
+    Panel       = Color3.fromHex("#241538"),
+    Card        = Color3.fromHex("#2C1A45"),
+    Primary     = Color3.fromHex("#9B5CFF"),
+    Lavender    = Color3.fromHex("#C9A0FF"),
+    Gold        = Color3.fromHex("#FFD98A"),
+    GoldDark    = Color3.fromHex("#E8B86D"),
+    Text        = Color3.fromHex("#F4EDFF"),
+    TextDim     = Color3.fromHex("#A890C8"),
+    Success     = Color3.fromHex("#7DFFB2"),
+    Error       = Color3.fromHex("#FF7A9A"),
+    Stroke      = Color3.fromHex("#6B3FA0"),
 }
 
--- Utility
 local function Create(class, props)
-    local obj = Instance.new(class)
+    local inst = Instance.new(class)
     for k, v in pairs(props or {}) do
         if k ~= "Parent" then
-            obj[k] = v
+            inst[k] = v
         end
     end
     if props and props.Parent then
-        obj.Parent = props.Parent
+        inst.Parent = props.Parent
     end
-    return obj
+    return inst
 end
 
-local function Tween(obj, props, duration, style, dir)
-    local info = TweenInfo.new(duration or 0.25, style or Enum.EasingStyle.Quint, dir or Enum.EasingDirection.Out)
-    local tw = TweenService:Create(obj, info, props)
+local function Tween(obj, goals, time, style, dir)
+    local tw = TweenService:Create(obj, TweenInfo.new(time or 0.22, style or Enum.EasingStyle.Quint, dir or Enum.EasingDirection.Out), goals)
     tw:Play()
     return tw
 end
 
--- Main ScreenGui
+-- ScreenGui
 local ScreenGui = Create("ScreenGui", {
     Name = "AkiraInc",
     ResetOnSpawn = false,
@@ -62,393 +63,434 @@ local ScreenGui = Create("ScreenGui", {
 })
 
 -- Notification system
-local NotificationHolder = Create("Frame", {
-    Name = "Notifications",
+local NotifHolder = Create("Frame", {
+    Name = "Notifs",
     BackgroundTransparency = 1,
-    Size = UDim2.new(0, 320, 1, 0),
-    Position = UDim2.new(1, -340, 0, 20),
+    Size = UDim2.new(0, 300, 1, 0),
+    Position = UDim2.new(1, -320, 0, 16),
     Parent = ScreenGui,
 })
 
-local function Notify(title, message, isSuccess)
-    local notif = Create("Frame", {
-        Name = "Notif",
-        BackgroundColor3 = Colors.Secondary,
+local function Notify(title, msg, success)
+    local n = Create("Frame", {
+        BackgroundColor3 = C.Panel,
         BorderSizePixel = 0,
         Size = UDim2.new(1, 0, 0, 0),
         ClipsDescendants = true,
-        Parent = NotificationHolder,
+        Parent = NotifHolder,
     })
-    Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = notif})
+    Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = n})
     Create("UIStroke", {
-        Color = isSuccess and Colors.Success or Colors.Error,
-        Thickness = 1.5,
-        Transparency = 0.3,
-        Parent = notif,
+        Color = success and C.Success or C.Error,
+        Thickness = 1.4,
+        Transparency = 0.35,
+        Parent = n,
     })
 
-    local accent = Create("Frame", {
-        BackgroundColor3 = isSuccess and Colors.Success or Colors.Error,
+    Create("Frame", {
+        BackgroundColor3 = success and C.Success or C.Error,
         BorderSizePixel = 0,
         Size = UDim2.new(0, 4, 1, 0),
-        Parent = notif,
+        Parent = n,
     })
-    Create("UICorner", {CornerRadius = UDim.new(0, 4), Parent = accent})
 
-    local titleLabel = Create("TextLabel", {
+    Create("TextLabel", {
         BackgroundTransparency = 1,
         Position = UDim2.new(0, 16, 0, 8),
-        Size = UDim2.new(1, -28, 0, 20),
+        Size = UDim2.new(1, -24, 0, 18),
         Font = Enum.Font.GothamBold,
         Text = title,
-        TextColor3 = isSuccess and Colors.Success or Colors.Error,
-        TextSize = 14,
+        TextColor3 = success and C.Success or C.Error,
+        TextSize = 13,
         TextXAlignment = Enum.TextXAlignment.Left,
-        Parent = notif,
+        Parent = n,
     })
 
-    local msgLabel = Create("TextLabel", {
+    Create("TextLabel", {
         BackgroundTransparency = 1,
         Position = UDim2.new(0, 16, 0, 28),
-        Size = UDim2.new(1, -28, 0, 36),
+        Size = UDim2.new(1, -24, 0, 32),
         Font = Enum.Font.Gotham,
-        Text = message,
-        TextColor3 = Colors.Text,
+        Text = msg,
+        TextColor3 = C.Text,
         TextSize = 12,
         TextWrapped = true,
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextYAlignment = Enum.TextYAlignment.Top,
-        Parent = notif,
+        Parent = n,
     })
 
-    Tween(notif, {Size = UDim2.new(1, 0, 0, 70)}, 0.35)
-    task.delay(3.5, function()
-        Tween(notif, {Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1}, 0.3)
-        task.wait(0.35)
-        notif:Destroy()
+    Tween(n, {Size = UDim2.new(1, 0, 0, 68)}, 0.3)
+    task.delay(3.2, function()
+        Tween(n, {Size = UDim2.new(1, 0, 0, 0)}, 0.25)
+        task.wait(0.3)
+        n:Destroy()
     end)
 end
 
 -- Main Window
-local MainFrame = Create("Frame", {
+local Main = Create("Frame", {
     Name = "Main",
-    BackgroundColor3 = Colors.Background,
+    BackgroundColor3 = C.BG,
     BorderSizePixel = 0,
-    Size = UDim2.new(0, 460, 0, 420),
-    Position = UDim2.new(0.5, -230, 0.5, -210),
+    Size = UDim2.new(0, 680, 0, 460),
+    Position = UDim2.new(0.5, -340, 0.5, -230),
     Parent = ScreenGui,
 })
-Create("UICorner", {CornerRadius = UDim.new(0, 16), Parent = MainFrame})
+Create("UICorner", {CornerRadius = UDim.new(0, 18), Parent = Main})
 Create("UIStroke", {
-    Color = Colors.Primary,
-    Thickness = 1.8,
-    Transparency = 0.35,
-    Parent = MainFrame,
+    Color = C.Primary,
+    Thickness = 1.6,
+    Transparency = 0.4,
+    Parent = Main,
 })
 
 -- Soft outer glow
 local Glow = Create("ImageLabel", {
-    Name = "Glow",
     BackgroundTransparency = 1,
     Image = "rbxassetid://5028857084",
-    ImageColor3 = Colors.Glow,
-    ImageTransparency = 0.72,
+    ImageColor3 = Color3.fromHex("#5A2D9E"),
+    ImageTransparency = 0.75,
     ScaleType = Enum.ScaleType.Slice,
     SliceCenter = Rect.new(24, 24, 276, 276),
-    Size = UDim2.new(1, 60, 1, 60),
-    Position = UDim2.new(0, -30, 0, -30),
+    Size = UDim2.new(1, 70, 1, 70),
+    Position = UDim2.new(0, -35, 0, -35),
     ZIndex = 0,
-    Parent = MainFrame,
-})
-
--- Gradient background
-local Gradient = Create("UIGradient", {
-    Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromHex("#2A1840")),
-        ColorSequenceKeypoint.new(1, Colors.Background),
-    }),
-    Rotation = 135,
-    Parent = MainFrame,
+    Parent = Main,
 })
 
 -- Title Bar
 local TitleBar = Create("Frame", {
     Name = "TitleBar",
-    BackgroundColor3 = Colors.Secondary,
+    BackgroundColor3 = C.Panel,
     BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 0, 52),
-    Parent = MainFrame,
+    Size = UDim2.new(1, 0, 0, 58),
+    Parent = Main,
 })
-Create("UICorner", {CornerRadius = UDim.new(0, 16), Parent = TitleBar})
--- Fix bottom corners of title bar
-Create("Frame", {
-    BackgroundColor3 = Colors.Secondary,
+Create("UICorner", {CornerRadius = UDim.new(0, 18), Parent = TitleBar})
+Create("Frame", { -- fix bottom corners
+    BackgroundColor3 = C.Panel,
     BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 0, 16),
-    Position = UDim2.new(0, 0, 1, -16),
+    Size = UDim2.new(1, 0, 0, 18),
+    Position = UDim2.new(0, 0, 1, -18),
     Parent = TitleBar,
 })
 
+-- Title
 local Title = Create("TextLabel", {
     BackgroundTransparency = 1,
-    Position = UDim2.new(0, 18, 0, 6),
-    Size = UDim2.new(1, -100, 0, 26),
+    Position = UDim2.new(0, 22, 0, 6),
+    Size = UDim2.new(1, -120, 0, 30),
     Font = Enum.Font.GothamBold,
-    Text = "✧ AKIRA INC. ✧",
-    TextColor3 = Colors.Gold,
-    TextSize = 20,
+    Text = "AKIRA INC.",
+    TextColor3 = C.Gold,
+    TextSize = 24,
     TextXAlignment = Enum.TextXAlignment.Left,
     Parent = TitleBar,
+})
+Create("UIGradient", {
+    Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromHex("#FFE4A8")),
+        ColorSequenceKeypoint.new(0.5, C.Gold),
+        ColorSequenceKeypoint.new(1, Color3.fromHex("#E8B86D")),
+    }),
+    Parent = Title,
 })
 
 local Subtitle = Create("TextLabel", {
     BackgroundTransparency = 1,
-    Position = UDim2.new(0, 18, 0, 30),
-    Size = UDim2.new(1, -100, 0, 16),
+    Position = UDim2.new(0, 22, 0, 34),
+    Size = UDim2.new(1, -120, 0, 16),
     Font = Enum.Font.Gotham,
     Text = "THE ART OF PROTECTION",
-    TextColor3 = Colors.Lavender,
+    TextColor3 = C.Lavender,
     TextSize = 11,
     TextXAlignment = Enum.TextXAlignment.Left,
     Parent = TitleBar,
 })
 
--- Minimize Button
-local MinimizeBtn = Create("TextButton", {
-    Name = "Minimize",
-    BackgroundColor3 = Colors.Primary,
-    BackgroundTransparency = 0.7,
-    BorderSizePixel = 0,
-    Size = UDim2.new(0, 28, 0, 28),
-    Position = UDim2.new(1, -72, 0.5, -14),
-    Font = Enum.Font.GothamBold,
-    Text = "–",
-    TextColor3 = Colors.Text,
-    TextSize = 18,
-    Parent = TitleBar,
-})
-Create("UICorner", {CornerRadius = UDim.new(0, 8), Parent = MinimizeBtn})
+-- Window controls
+local function MakeControl(text, x, color)
+    local b = Create("TextButton", {
+        BackgroundColor3 = color,
+        BackgroundTransparency = 0.55,
+        BorderSizePixel = 0,
+        Size = UDim2.new(0, 30, 0, 30),
+        Position = UDim2.new(1, x, 0.5, -15),
+        Font = Enum.Font.GothamBold,
+        Text = text,
+        TextColor3 = C.Text,
+        TextSize = 16,
+        Parent = TitleBar,
+    })
+    Create("UICorner", {CornerRadius = UDim.new(0, 8), Parent = b})
+    return b
+end
 
--- Close Button
-local CloseBtn = Create("TextButton", {
-    Name = "Close",
-    BackgroundColor3 = Color3.fromHex("#E85A7A"),
-    BackgroundTransparency = 0.4,
-    BorderSizePixel = 0,
-    Size = UDim2.new(0, 28, 0, 28),
-    Position = UDim2.new(1, -38, 0.5, -14),
-    Font = Enum.Font.GothamBold,
-    Text = "×",
-    TextColor3 = Colors.Text,
-    TextSize = 18,
-    Parent = TitleBar,
-})
-Create("UICorner", {CornerRadius = UDim.new(0, 8), Parent = CloseBtn})
+local MinBtn = MakeControl("-", -78, C.Primary)
+local CloseBtn = MakeControl("X", -40, Color3.fromHex("#E05A7A"))
 
--- Tab Buttons
-local TabContainer = Create("Frame", {
+-- Tab bar
+local TabBar = Create("Frame", {
     BackgroundTransparency = 1,
-    Size = UDim2.new(1, -24, 0, 36),
-    Position = UDim2.new(0, 12, 0, 60),
-    Parent = MainFrame,
+    Size = UDim2.new(1, -28, 0, 34),
+    Position = UDim2.new(0, 14, 0, 66),
+    Parent = Main,
 })
 
-local MainTabBtn = Create("TextButton", {
-    Name = "MainTab",
-    BackgroundColor3 = Colors.Primary,
-    BackgroundTransparency = 0.15,
-    BorderSizePixel = 0,
-    Size = UDim2.new(0.5, -6, 1, 0),
-    Font = Enum.Font.GothamBold,
-    Text = "Main",
-    TextColor3 = Colors.Text,
-    TextSize = 14,
-    Parent = TabContainer,
-})
-Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = MainTabBtn})
+local function MakeTab(name, xScale)
+    local t = Create("TextButton", {
+        BackgroundColor3 = C.Card,
+        BackgroundTransparency = 0.25,
+        BorderSizePixel = 0,
+        Size = UDim2.new(0, 110, 1, 0),
+        Position = UDim2.new(0, xScale, 0, 0),
+        Font = Enum.Font.GothamBold,
+        Text = name,
+        TextColor3 = C.TextDim,
+        TextSize = 13,
+        Parent = TabBar,
+    })
+    Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = t})
+    return t
+end
 
-local RulesTabBtn = Create("TextButton", {
-    Name = "RulesTab",
-    BackgroundColor3 = Colors.Secondary,
-    BackgroundTransparency = 0.3,
-    BorderSizePixel = 0,
-    Size = UDim2.new(0.5, -6, 1, 0),
-    Position = UDim2.new(0.5, 6, 0, 0),
-    Font = Enum.Font.GothamBold,
-    Text = "Rules of Usage",
-    TextColor3 = Colors.DarkText,
-    TextSize = 14,
-    Parent = TabContainer,
-})
-Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = RulesTabBtn})
+local MainTab = MakeTab("MAIN", 0)
+local RulesTab = MakeTab("RULES", 118)
 
--- Content Area
+-- Content area
 local Content = Create("Frame", {
-    Name = "Content",
     BackgroundTransparency = 1,
-    Size = UDim2.new(1, -24, 1, -110),
-    Position = UDim2.new(0, 12, 0, 104),
+    Size = UDim2.new(1, -28, 1, -118),
+    Position = UDim2.new(0, 14, 0, 108),
     ClipsDescendants = true,
-    Parent = MainFrame,
+    Parent = Main,
 })
 
--- MAIN TAB
+-- ===================== MAIN PAGE =====================
 local MainPage = Create("Frame", {
-    Name = "MainPage",
     BackgroundTransparency = 1,
     Size = UDim2.new(1, 0, 1, 0),
     Visible = true,
     Parent = Content,
 })
 
-local function CreateFeatureButton(parent, title, description, yPos, scriptUrl)
-    local btn = Create("TextButton", {
-        Name = title:gsub("%s+", ""),
-        BackgroundColor3 = Colors.Secondary,
+-- Left column (feature cards)
+local LeftCol = Create("Frame", {
+    BackgroundTransparency = 1,
+    Size = UDim2.new(0.58, -8, 1, 0),
+    Parent = MainPage,
+})
+
+local function CreateFeatureCard(parent, title, desc, y, isGold, scriptUrl)
+    local card = Create("Frame", {
+        BackgroundColor3 = C.Card,
         BorderSizePixel = 0,
-        Size = UDim2.new(1, 0, 0, 110),
-        Position = UDim2.new(0, 0, 0, yPos),
-        AutoButtonColor = false,
-        Text = "",
+        Size = UDim2.new(1, 0, 0, 118),
+        Position = UDim2.new(0, 0, 0, y),
         Parent = parent,
     })
-    Create("UICorner", {CornerRadius = UDim.new(0, 12), Parent = btn})
+    Create("UICorner", {CornerRadius = UDim.new(0, 14), Parent = card})
     Create("UIStroke", {
-        Color = Colors.Primary,
-        Thickness = 1.2,
-        Transparency = 0.55,
-        Parent = btn,
+        Color = isGold and C.Gold or C.Primary,
+        Thickness = 1.3,
+        Transparency = 0.45,
+        Parent = card,
     })
 
-    local titleLabel = Create("TextLabel", {
+    -- Icon circle
+    local iconBg = Create("Frame", {
+        BackgroundColor3 = isGold and Color3.fromHex("#3A2A18") or Color3.fromHex("#2A1A40"),
+        BorderSizePixel = 0,
+        Size = UDim2.new(0, 52, 0, 52),
+        Position = UDim2.new(0, 16, 0.5, -26),
+        Parent = card,
+    })
+    Create("UICorner", {CornerRadius = UDim.new(1, 0), Parent = iconBg})
+    Create("UIStroke", {
+        Color = isGold and C.Gold or C.Primary,
+        Thickness = 1.5,
+        Transparency = 0.3,
+        Parent = iconBg,
+    })
+
+    Create("TextLabel", {
         BackgroundTransparency = 1,
-        Position = UDim2.new(0, 18, 0, 14),
-        Size = UDim2.new(1, -36, 0, 24),
+        Size = UDim2.new(1, 0, 1, 0),
+        Font = Enum.Font.GothamBold,
+        Text = isGold and "A" or "S",
+        TextColor3 = isGold and C.Gold or C.Lavender,
+        TextSize = 22,
+        Parent = iconBg,
+    })
+
+    -- Title
+    Create("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.new(0, 82, 0, 18),
+        Size = UDim2.new(1, -200, 0, 24),
         Font = Enum.Font.GothamBold,
         Text = title,
-        TextColor3 = Colors.Lavender,
-        TextSize = 18,
+        TextColor3 = isGold and C.Gold or C.Lavender,
+        TextSize = 17,
         TextXAlignment = Enum.TextXAlignment.Left,
-        Parent = btn,
+        Parent = card,
     })
 
-    local descLabel = Create("TextLabel", {
+    -- Description
+    Create("TextLabel", {
         BackgroundTransparency = 1,
-        Position = UDim2.new(0, 18, 0, 42),
-        Size = UDim2.new(1, -36, 0, 36),
+        Position = UDim2.new(0, 82, 0, 46),
+        Size = UDim2.new(1, -200, 0, 40),
         Font = Enum.Font.Gotham,
-        Text = description,
-        TextColor3 = Colors.DarkText,
+        Text = desc,
+        TextColor3 = C.TextDim,
         TextSize = 13,
         TextWrapped = true,
         TextXAlignment = Enum.TextXAlignment.Left,
-        Parent = btn,
+        Parent = card,
     })
 
-    local statusLabel = Create("TextLabel", {
-        Name = "Status",
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 18, 1, -28),
-        Size = UDim2.new(1, -36, 0, 18),
-        Font = Enum.Font.Gotham,
-        Text = "Ready",
-        TextColor3 = Colors.Gold,
-        TextSize = 12,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        Parent = btn,
+    -- Execute button
+    local execBtn = Create("TextButton", {
+        BackgroundColor3 = isGold and C.Gold or C.Primary,
+        BackgroundTransparency = 0.15,
+        BorderSizePixel = 0,
+        Size = UDim2.new(0, 96, 0, 36),
+        Position = UDim2.new(1, -114, 0.5, -18),
+        Font = Enum.Font.GothamBold,
+        Text = "Execute  >",
+        TextColor3 = isGold and Color3.fromHex("#2A1A08") or C.Text,
+        TextSize = 13,
+        Parent = card,
     })
+    Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = execBtn})
 
     local executing = false
 
-    btn.MouseEnter:Connect(function()
+    execBtn.MouseEnter:Connect(function()
         if executing then return end
-        Tween(btn, {BackgroundColor3 = Color3.fromHex("#3F2860")}, 0.2)
-        Tween(btn:FindFirstChildOfClass("UIStroke"), {Transparency = 0.25}, 0.2)
+        Tween(execBtn, {BackgroundTransparency = 0}, 0.15)
+    end)
+    execBtn.MouseLeave:Connect(function()
+        if executing then return end
+        Tween(execBtn, {BackgroundTransparency = 0.15}, 0.15)
     end)
 
-    btn.MouseLeave:Connect(function()
-        if executing then return end
-        Tween(btn, {BackgroundColor3 = Colors.Secondary}, 0.2)
-        Tween(btn:FindFirstChildOfClass("UIStroke"), {Transparency = 0.55}, 0.2)
-    end)
-
-    btn.MouseButton1Click:Connect(function()
+    execBtn.MouseButton1Click:Connect(function()
         if executing then return end
         executing = true
-        statusLabel.Text = "Loading..."
-        statusLabel.TextColor3 = Colors.Gold
-        Tween(btn, {BackgroundColor3 = Color3.fromHex("#4A3070")}, 0.15)
+        execBtn.Text = "Running..."
+        Tween(execBtn, {BackgroundTransparency = 0.4}, 0.1)
 
         task.spawn(function()
-            local success, err = pcall(function()
-                local source = game:HttpGet(scriptUrl)
-                if not source or source == "" then
-                    error("Empty response from server")
+            local ok, err = pcall(function()
+                local src = game:HttpGet(scriptUrl)
+                if not src or #src < 10 then
+                    error("Empty or invalid response")
                 end
-                local fn, loadErr = loadstring(source)
+                local fn, loadErr = loadstring(src)
                 if not fn then
-                    error(loadErr or "Failed to compile script")
+                    error(loadErr or "Compile failed")
                 end
                 fn()
             end)
 
-            if success then
-                statusLabel.Text = "Executed successfully"
-                statusLabel.TextColor3 = Colors.Success
-                Notify("Success", title .. " executed successfully.", true)
+            if ok then
+                Notify("Success", title .. " executed.", true)
+                execBtn.Text = "Done"
             else
-                statusLabel.Text = "Execution failed"
-                statusLabel.TextColor3 = Colors.Error
-                Notify("Error", tostring(err):sub(1, 80), false)
+                Notify("Error", tostring(err):sub(1, 70), false)
+                execBtn.Text = "Failed"
             end
 
-            task.wait(1.8)
-            statusLabel.Text = "Ready"
-            statusLabel.TextColor3 = Colors.Gold
-            Tween(btn, {BackgroundColor3 = Colors.Secondary}, 0.2)
+            task.wait(1.6)
+            execBtn.Text = "Execute  >"
+            Tween(execBtn, {BackgroundTransparency = 0.15}, 0.15)
             executing = false
         end)
     end)
 
-    return btn
+    return card
 end
 
-CreateFeatureButton(
-    MainPage,
-    "✧ Auto-Build",
-    "Restore your authorized saved builds.",
-    8,
-    "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/BuildSaver_3_1%20(1).lua"
-)
+CreateFeatureCard(LeftCol, "Auto-Build", "Restore your authorized\nsaved builds.", 6, true,
+    "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/BuildSaver_3_1%20(1).lua")
 
-CreateFeatureButton(
-    MainPage,
-    "❖ Anti-Grief",
-    "Protect and restore authorized builds.",
-    130,
-    "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/AutoFix%20(16).lua"
-)
+CreateFeatureCard(LeftCol, "Anti-Grief", "Protect and restore\nauthorized builds.", 136, false,
+    "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/AutoFix%20(16).lua")
 
--- RULES TAB
-local RulesPage = Create("Frame", {
-    Name = "RulesPage",
+-- Status bar
+local StatusBar = Create("Frame", {
+    BackgroundColor3 = C.Panel,
+    BackgroundTransparency = 0.4,
+    BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 0, 28),
+    Position = UDim2.new(0, 0, 1, -32),
+    Parent = LeftCol,
+})
+Create("UICorner", {CornerRadius = UDim.new(0, 8), Parent = StatusBar})
+
+Create("Frame", {
+    BackgroundColor3 = C.Success,
+    BorderSizePixel = 0,
+    Size = UDim2.new(0, 8, 0, 8),
+    Position = UDim2.new(0, 12, 0.5, -4),
+    Parent = StatusBar,
+})
+Create("UICorner", {CornerRadius = UDim.new(1, 0), Parent = StatusBar:FindFirstChildOfClass("Frame")})
+
+Create("TextLabel", {
     BackgroundTransparency = 1,
-    Size = UDim2.new(1, 0, 1, 0),
-    Visible = false,
-    Parent = Content,
+    Position = UDim2.new(0, 28, 0, 0),
+    Size = UDim2.new(1, -36, 1, 0),
+    Font = Enum.Font.Gotham,
+    Text = "Ready to execute...",
+    TextColor3 = C.TextDim,
+    TextSize = 12,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Parent = StatusBar,
+})
+
+-- Right column (Rules panel - always visible on Main)
+local RightCol = Create("Frame", {
+    BackgroundColor3 = C.Panel,
+    BorderSizePixel = 0,
+    Size = UDim2.new(0.42, -4, 1, -4),
+    Position = UDim2.new(0.58, 8, 0, 0),
+    Parent = MainPage,
+})
+Create("UICorner", {CornerRadius = UDim.new(0, 14), Parent = RightCol})
+Create("UIStroke", {
+    Color = C.Primary,
+    Thickness = 1,
+    Transparency = 0.55,
+    Parent = RightCol,
+})
+
+Create("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.new(0, 14, 0, 12),
+    Size = UDim2.new(1, -28, 0, 22),
+    Font = Enum.Font.GothamBold,
+    Text = "Rules of Usage",
+    TextColor3 = C.Lavender,
+    TextSize = 15,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Parent = RightCol,
 })
 
 local RulesScroll = Create("ScrollingFrame", {
     BackgroundTransparency = 1,
-    Size = UDim2.new(1, 0, 1, -10),
-    CanvasSize = UDim2.new(0, 0, 0, 340),
-    ScrollBarThickness = 4,
-    ScrollBarImageColor3 = Colors.Primary,
+    Size = UDim2.new(1, -16, 1, -90),
+    Position = UDim2.new(0, 8, 0, 40),
+    CanvasSize = UDim2.new(0, 0, 0, 320),
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = C.Primary,
     BorderSizePixel = 0,
-    Parent = RulesPage,
+    Parent = RightCol,
 })
 
-local RulesList = {
+local rules = {
     "Use Auto-Build only for restoring or managing builds you own or have permission to modify.",
     "Use Anti-Grief only to protect builds and prevent unauthorized destruction.",
     "Never use these tools to interfere with other players' creations.",
@@ -457,145 +499,207 @@ local RulesList = {
     "Use Akira Inc. responsibly and for constructive purposes.",
 }
 
-local yOffset = 8
-for i, rule in ipairs(RulesList) do
-    local ruleFrame = Create("Frame", {
-        BackgroundColor3 = Colors.Secondary,
-        BackgroundTransparency = 0.4,
-        BorderSizePixel = 0,
-        Size = UDim2.new(1, -8, 0, 52),
-        Position = UDim2.new(0, 0, 0, yOffset),
+local ry = 4
+for i, rule in ipairs(rules) do
+    local rf = Create("Frame", {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, -8, 0, 48),
+        Position = UDim2.new(0, 0, 0, ry),
         Parent = RulesScroll,
     })
-    Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = ruleFrame})
 
     Create("TextLabel", {
         BackgroundTransparency = 1,
-        Position = UDim2.new(0, 12, 0, 0),
+        Size = UDim2.new(0, 20, 0, 20),
+        Position = UDim2.new(0, 4, 0, 2),
+        Font = Enum.Font.GothamBold,
+        Text = tostring(i) .. ".",
+        TextColor3 = C.Gold,
+        TextSize = 13,
+        Parent = rf,
+    })
+
+    Create("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.new(0, 26, 0, 0),
+        Size = UDim2.new(1, -30, 1, 0),
+        Font = Enum.Font.Gotham,
+        Text = rule,
+        TextColor3 = C.Text,
+        TextSize = 12,
+        TextWrapped = true,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Top,
+        Parent = rf,
+    })
+
+    ry = ry + 52
+end
+RulesScroll.CanvasSize = UDim2.new(0, 0, 0, ry + 10)
+
+Create("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.new(0, 12, 1, -42),
+    Size = UDim2.new(1, -24, 0, 36),
+    Font = Enum.Font.Gotham,
+    Text = "Akira Inc. promotes responsible building, protection, and restoration. Use every feature with respect and integrity.",
+    TextColor3 = C.TextDim,
+    TextSize = 11,
+    TextWrapped = true,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Parent = RightCol,
+})
+
+-- ===================== RULES PAGE (full) =====================
+local RulesPage = Create("Frame", {
+    BackgroundTransparency = 1,
+    Size = UDim2.new(1, 0, 1, 0),
+    Visible = false,
+    Parent = Content,
+})
+
+local FullRules = Create("ScrollingFrame", {
+    BackgroundColor3 = C.Panel,
+    BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 1, 0),
+    CanvasSize = UDim2.new(0, 0, 0, 380),
+    ScrollBarThickness = 4,
+    ScrollBarImageColor3 = C.Primary,
+    Parent = RulesPage,
+})
+Create("UICorner", {CornerRadius = UDim.new(0, 14), Parent = FullRules})
+
+Create("TextLabel", {
+    BackgroundTransparency = 1,
+    Position = UDim2.new(0, 20, 0, 16),
+    Size = UDim2.new(1, -40, 0, 26),
+    Font = Enum.Font.GothamBold,
+    Text = "Rules of Usage",
+    TextColor3 = C.Lavender,
+    TextSize = 18,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Parent = FullRules,
+})
+
+local fy = 56
+for i, rule in ipairs(rules) do
+    local rf = Create("Frame", {
+        BackgroundColor3 = C.Card,
+        BackgroundTransparency = 0.3,
+        BorderSizePixel = 0,
+        Size = UDim2.new(1, -32, 0, 52),
+        Position = UDim2.new(0, 16, 0, fy),
+        Parent = FullRules,
+    })
+    Create("UICorner", {CornerRadius = UDim.new(0, 10), Parent = rf})
+
+    Create("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.new(0, 14, 0, 0),
         Size = UDim2.new(0, 28, 1, 0),
         Font = Enum.Font.GothamBold,
         Text = tostring(i) .. ".",
-        TextColor3 = Colors.Gold,
-        TextSize = 14,
-        Parent = ruleFrame,
+        TextColor3 = C.Gold,
+        TextSize = 15,
+        Parent = rf,
     })
 
     Create("TextLabel", {
         BackgroundTransparency = 1,
-        Position = UDim2.new(0, 40, 0, 6),
-        Size = UDim2.new(1, -52, 1, -12),
+        Position = UDim2.new(0, 44, 0, 8),
+        Size = UDim2.new(1, -56, 1, -16),
         Font = Enum.Font.Gotham,
         Text = rule,
-        TextColor3 = Colors.Text,
+        TextColor3 = C.Text,
         TextSize = 13,
         TextWrapped = true,
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextYAlignment = Enum.TextYAlignment.Center,
-        Parent = ruleFrame,
+        Parent = rf,
     })
 
-    yOffset = yOffset + 60
+    fy = fy + 62
 end
 
-local Disclaimer = Create("TextLabel", {
+Create("TextLabel", {
     BackgroundTransparency = 1,
-    Position = UDim2.new(0, 4, 0, yOffset + 8),
-    Size = UDim2.new(1, -16, 0, 50),
+    Position = UDim2.new(0, 20, 0, fy + 12),
+    Size = UDim2.new(1, -40, 0, 50),
     Font = Enum.Font.Gotham,
     Text = "Akira Inc. promotes responsible building, protection, and restoration. Use every feature with respect and integrity.",
-    TextColor3 = Colors.Lavender,
-    TextSize = 12,
+    TextColor3 = C.Lavender,
+    TextSize = 13,
     TextWrapped = true,
-    TextXAlignment = Enum.TextXAlignment.Left,
-    Parent = RulesScroll,
+    Parent = FullRules,
 })
 
-RulesScroll.CanvasSize = UDim2.new(0, 0, 0, yOffset + 70)
+FullRules.CanvasSize = UDim2.new(0, 0, 0, fy + 80)
 
--- Tab Switching
-local function SwitchTab(tab)
-    if tab == "Main" then
+-- Tab switching
+local function SetTab(name)
+    if name == "Main" then
         MainPage.Visible = true
         RulesPage.Visible = false
-        Tween(MainTabBtn, {BackgroundTransparency = 0.15, BackgroundColor3 = Colors.Primary}, 0.2)
-        MainTabBtn.TextColor3 = Colors.Text
-        Tween(RulesTabBtn, {BackgroundTransparency = 0.3, BackgroundColor3 = Colors.Secondary}, 0.2)
-        RulesTabBtn.TextColor3 = Colors.DarkText
+        MainTab.BackgroundColor3 = C.Primary
+        MainTab.BackgroundTransparency = 0.1
+        MainTab.TextColor3 = C.Text
+        RulesTab.BackgroundColor3 = C.Card
+        RulesTab.BackgroundTransparency = 0.25
+        RulesTab.TextColor3 = C.TextDim
     else
         MainPage.Visible = false
         RulesPage.Visible = true
-        Tween(RulesTabBtn, {BackgroundTransparency = 0.15, BackgroundColor3 = Colors.Primary}, 0.2)
-        RulesTabBtn.TextColor3 = Colors.Text
-        Tween(MainTabBtn, {BackgroundTransparency = 0.3, BackgroundColor3 = Colors.Secondary}, 0.2)
-        MainTabBtn.TextColor3 = Colors.DarkText
+        RulesTab.BackgroundColor3 = C.Primary
+        RulesTab.BackgroundTransparency = 0.1
+        RulesTab.TextColor3 = C.Text
+        MainTab.BackgroundColor3 = C.Card
+        MainTab.BackgroundTransparency = 0.25
+        MainTab.TextColor3 = C.TextDim
     end
 end
 
-MainTabBtn.MouseButton1Click:Connect(function() SwitchTab("Main") end)
-RulesTabBtn.MouseButton1Click:Connect(function() SwitchTab("Rules") end)
+MainTab.MouseButton1Click:Connect(function() SetTab("Main") end)
+RulesTab.MouseButton1Click:Connect(function() SetTab("Rules") end)
+SetTab("Main")
 
--- Hover effects for tab buttons
-for _, btn in ipairs({MainTabBtn, RulesTabBtn}) do
-    btn.MouseEnter:Connect(function()
-        if btn.BackgroundTransparency > 0.2 then
-            Tween(btn, {BackgroundTransparency = 0.15}, 0.15)
-        end
-    end)
-    btn.MouseLeave:Connect(function()
-        if (btn == MainTabBtn and not MainPage.Visible) or (btn == RulesTabBtn and not RulesPage.Visible) then
-            Tween(btn, {BackgroundTransparency = 0.3}, 0.15)
-        end
-    end)
-end
+-- Control button hovers
+MinBtn.MouseEnter:Connect(function() Tween(MinBtn, {BackgroundTransparency = 0.2}, 0.12) end)
+MinBtn.MouseLeave:Connect(function() Tween(MinBtn, {BackgroundTransparency = 0.55}, 0.12) end)
+CloseBtn.MouseEnter:Connect(function() Tween(CloseBtn, {BackgroundTransparency = 0.15}, 0.12) end)
+CloseBtn.MouseLeave:Connect(function() Tween(CloseBtn, {BackgroundTransparency = 0.55}, 0.12) end)
 
 -- Minimize / Close
 local minimized = false
-local originalSize = MainFrame.Size
+local fullSize = Main.Size
 
-MinimizeBtn.MouseButton1Click:Connect(function()
+MinBtn.MouseButton1Click:Connect(function()
     minimized = not minimized
     if minimized then
-        Tween(MainFrame, {Size = UDim2.new(0, 460, 0, 52)}, 0.3)
+        Tween(Main, {Size = UDim2.new(0, 680, 0, 58)}, 0.28)
         Content.Visible = false
-        TabContainer.Visible = false
+        TabBar.Visible = false
     else
-        Tween(MainFrame, {Size = originalSize}, 0.3)
-        task.wait(0.15)
+        Tween(Main, {Size = fullSize}, 0.28)
+        task.wait(0.12)
         Content.Visible = true
-        TabContainer.Visible = true
+        TabBar.Visible = true
     end
 end)
 
 CloseBtn.MouseButton1Click:Connect(function()
-    Tween(MainFrame, {Size = UDim2.new(0, 0, 0, 0), BackgroundTransparency = 1}, 0.25)
-    Tween(Glow, {ImageTransparency = 1}, 0.25)
-    task.wait(0.28)
+    Tween(Main, {Size = UDim2.new(0, 0, 0, 0), BackgroundTransparency = 1}, 0.22)
+    Tween(Glow, {ImageTransparency = 1}, 0.22)
+    task.wait(0.25)
     ScreenGui:Destroy()
 end)
 
--- Hover for control buttons
-MinimizeBtn.MouseEnter:Connect(function()
-    Tween(MinimizeBtn, {BackgroundTransparency = 0.3}, 0.15)
-end)
-MinimizeBtn.MouseLeave:Connect(function()
-    Tween(MinimizeBtn, {BackgroundTransparency = 0.7}, 0.15)
-end)
-CloseBtn.MouseEnter:Connect(function()
-    Tween(CloseBtn, {BackgroundTransparency = 0.1}, 0.15)
-end)
-CloseBtn.MouseLeave:Connect(function()
-    Tween(CloseBtn, {BackgroundTransparency = 0.4}, 0.15)
-end)
-
 -- Dragging
-local dragging = false
-local dragStart, startPos
+local dragging, dragStart, startPos = false, nil, nil
 
 TitleBar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
         dragging = true
         dragStart = input.Position
-        startPos = MainFrame.Position
+        startPos = Main.Position
     end
 end)
 
@@ -608,100 +712,68 @@ end)
 UserInputService.InputChanged:Connect(function(input)
     if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - dragStart
-        MainFrame.Position = UDim2.new(
-            startPos.X.Scale,
-            startPos.X.Offset + delta.X,
-            startPos.Y.Scale,
-            startPos.Y.Offset + delta.Y
-        )
+        Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
     end
 end)
 
--- Subtle magical particles (lightweight, limited count)
-local ParticleContainer = Create("Frame", {
-    Name = "Particles",
+-- Lightweight particles
+local ParticleBox = Create("Frame", {
     BackgroundTransparency = 1,
     Size = UDim2.new(1, 0, 1, 0),
     ClipsDescendants = true,
     ZIndex = 1,
-    Parent = MainFrame,
+    Parent = Main,
 })
 
-local activeParticles = {}
-local maxParticles = 8
-
+local particles = {}
 local function SpawnParticle()
-    if #activeParticles >= maxParticles or not ScreenGui.Parent then return end
-
-    local size = math.random(3, 6)
-    local particle = Create("Frame", {
-        BackgroundColor3 = (math.random() > 0.5) and Colors.Lavender or Colors.Gold,
-        BackgroundTransparency = 0.3,
+    if #particles >= 7 or not ScreenGui.Parent then return end
+    local s = math.random(2, 5)
+    local p = Create("Frame", {
+        BackgroundColor3 = (math.random() > 0.45) and C.Lavender or C.Gold,
+        BackgroundTransparency = 0.25,
         BorderSizePixel = 0,
-        Size = UDim2.new(0, size, 0, size),
-        Position = UDim2.new(math.random(), 0, 1.05, 0),
+        Size = UDim2.new(0, s, 0, s),
+        Position = UDim2.new(math.random(), 0, 1.02, 0),
         ZIndex = 2,
-        Parent = ParticleContainer,
+        Parent = ParticleBox,
     })
-    Create("UICorner", {CornerRadius = UDim.new(1, 0), Parent = particle})
+    Create("UICorner", {CornerRadius = UDim.new(1, 0), Parent = p})
+    table.insert(particles, p)
 
-    table.insert(activeParticles, particle)
-
-    local duration = math.random(35, 55) / 10
-    local endX = particle.Position.X.Scale + (math.random(-15, 15) / 100)
-
-    Tween(particle, {
-        Position = UDim2.new(endX, 0, -0.1, 0),
+    local dur = math.random(4, 7)
+    Tween(p, {
+        Position = UDim2.new(p.Position.X.Scale + math.random(-12, 12)/100, 0, -0.08, 0),
         BackgroundTransparency = 1,
-    }, duration, Enum.EasingStyle.Linear)
+    }, dur, Enum.EasingStyle.Linear)
 
-    task.delay(duration + 0.1, function()
-        if particle and particle.Parent then
-            particle:Destroy()
-        end
-        for i, p in ipairs(activeParticles) do
-            if p == particle then
-                table.remove(activeParticles, i)
-                break
-            end
+    task.delay(dur + 0.1, function()
+        if p then p:Destroy() end
+        for i, v in ipairs(particles) do
+            if v == p then table.remove(particles, i) break end
         end
     end)
 end
 
-local particleConnection
-particleConnection = RunService.Heartbeat:Connect(function()
+local particleConn
+particleConn = RunService.Heartbeat:Connect(function()
     if not ScreenGui.Parent then
-        particleConnection:Disconnect()
+        particleConn:Disconnect()
         return
     end
-    if math.random() < 0.018 then
+    if math.random() < 0.014 then
         SpawnParticle()
     end
 end)
 
--- Scale for different resolutions (simple safe scaling)
-local function UpdateScale()
-    local camera = workspace.CurrentCamera
-    if not camera then return end
-    local viewport = camera.ViewportSize
-    local scale = math.clamp(math.min(viewport.X / 1920, viewport.Y / 1080), 0.75, 1.15)
-    MainFrame.Size = UDim2.new(0, math.floor(460 * scale), 0, math.floor(420 * scale))
-end
-
-UpdateScale()
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(UpdateScale)
-
--- Final intro animation
-MainFrame.Size = UDim2.new(0, 0, 0, 0)
-MainFrame.BackgroundTransparency = 1
+-- Intro animation
+Main.Size = UDim2.new(0, 0, 0, 0)
+Main.BackgroundTransparency = 1
 Glow.ImageTransparency = 1
 
 task.defer(function()
-    Tween(MainFrame, {
-        Size = UDim2.new(0, 460, 0, 420),
-        BackgroundTransparency = 0,
-    }, 0.45, Enum.EasingStyle.Back)
-    Tween(Glow, {ImageTransparency = 0.72}, 0.5)
+    Tween(Main, {Size = UDim2.new(0, 680, 0, 460), BackgroundTransparency = 0}, 0.4, Enum.EasingStyle.Back)
+    Tween(Glow, {ImageTransparency = 0.75}, 0.45)
 end)
 
-print("✧ Akira Inc. loaded successfully ✧")
+print("Akira Inc. loaded")
