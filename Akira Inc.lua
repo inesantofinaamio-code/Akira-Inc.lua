@@ -464,7 +464,7 @@ local rulesPage = Create("ScrollingFrame", {
     Parent = content,
 })
 local rules = {
-    "1. use auto-build only on builds you own or may modify",
+    "1. use autobuild responsibly",
     "2. use anti-grief only to protect builds from unauthorized destruction",
     "3. never interfere with other players' creations",
     "4. respect other players and their property",
