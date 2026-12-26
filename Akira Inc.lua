@@ -1,6 +1,13 @@
 --[[
     AKIRA INC.
+    mobile + pc
 ]]
+
+-- scripts
+local AUTO_BUILD = "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/BuildSaver_3_2_1.lua"
+local ANTI_GRIEF = "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/AutoFix%20(16).lua"
+local AUTO_COMMAND = "https://raw.githubusercontent.com/inesantofinaamio-code/Akira-Inc.lua/refs/heads/main/AutoCommand.lua"
+local DRUNKEN_GODDESS = "https://raw.githubusercontent.com/chanorii58-afk/Scripts-that-are-under-testing/refs/heads/main/DrunkenGoddessReflux%20(4).lua"
 
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -46,6 +53,14 @@ end
 local function isPress(input)
     return input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch
+end
+
+local function runUrl(url)
+    local src = game:HttpGet(url)
+    if not src or #src < 10 then error("empty response") end
+    local fn, loadErr = loadstring(src)
+    if not fn then error(loadErr or "compile failed") end
+    fn()
 end
 
 local gui = Create("ScreenGui", {
@@ -387,9 +402,6 @@ local function Feature(order, name, desc, url)
         Parent = row,
     })
 
-    row.InputBegan:Connect(function(input)
-        if isPress(input) then return end
-    end)
     btn.MouseEnter:Connect(function() Tween(btn, { TextColor3 = C.Gold }, 0.1) end)
     btn.MouseLeave:Connect(function()
         if btn.Text == "[ run ]" then Tween(btn, { TextColor3 = C.Line }, 0.1) end
@@ -410,13 +422,7 @@ local function Feature(order, name, desc, url)
         status.Text = "> loading " .. name
         status.TextColor3 = C.Gold
         task.spawn(function()
-            local ok, err = pcall(function()
-                local src = game:HttpGet(url)
-                if not src or #src < 10 then error("empty response") end
-                local fn, loadErr = loadstring(src)
-                if not fn then error(loadErr or "compile failed") end
-                fn()
-            end)
+            local ok, err = pcall(runUrl, url)
             if ok then
                 status.Text = "> " .. name .. " ok"
                 status.TextColor3 = C.Ok
@@ -442,14 +448,10 @@ local function Feature(order, name, desc, url)
     end)
 end
 
-Feature(1, "auto-build", "restore authorized saved builds",
-    "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/BuildSaver_3_1%20(1).lua")
-Feature(2, "anti-grief", "protect and restore authorized builds",
-    "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/AutoFix%20(16).lua")
-Feature(3, "auto command block", "run the auto command script",
-    "https://raw.githubusercontent.com/inesantofinaamio-code/Akira-Inc.lua/refs/heads/main/AutoCommand.lua")
-Feature(4, "drunken goddess reflux", "run the reflux script",
-    "https://raw.githubusercontent.com/chanorii58-afk/Scripts-that-are-under-testing/refs/heads/main/DrunkenGoddessReflux%20(4).lua")
+Feature(1, "auto-build", "restore authorized saved builds", AUTO_BUILD)
+Feature(2, "anti-grief", "protect and restore authorized builds", ANTI_GRIEF)
+Feature(3, "auto command block", "run the auto command script", AUTO_COMMAND)
+Feature(4, "drunken goddess reflux", "run the reflux script", DRUNKEN_GODDESS)
 
 local rulesPage = Create("ScrollingFrame", {
     BackgroundTransparency = 1,
@@ -464,7 +466,7 @@ local rulesPage = Create("ScrollingFrame", {
     Parent = content,
 })
 local rules = {
-    "1. use autobuild responsibly",
+    "1. use auto-build only on builds you own or may modify",
     "2. use anti-grief only to protect builds from unauthorized destruction",
     "3. never interfere with other players' creations",
     "4. respect other players and their property",
