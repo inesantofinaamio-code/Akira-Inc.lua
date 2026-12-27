@@ -4,7 +4,7 @@
 ]]
 
 -- scripts
-local AUTO_BUILD = "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/BuildSaver_3_2_1.lua"
+local AUTO_BUILD = "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/BuildSaver_3_4_0%20(1).lua"
 local ANTI_GRIEF = "https://raw.githubusercontent.com/chanorii58-afk/Scripts/refs/heads/main/AutoFix%20(16).lua"
 local AUTO_COMMAND = "https://raw.githubusercontent.com/inesantofinaamio-code/Akira-Inc.lua/refs/heads/main/AutoCommand.lua"
 local DRUNKEN_GODDESS = "https://raw.githubusercontent.com/chanorii58-afk/Scripts-that-are-under-testing/refs/heads/main/DrunkenGoddessReflux%20(4).lua"
